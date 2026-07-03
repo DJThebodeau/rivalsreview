@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Player — Rivals Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:     #E24B4A;
+    --red-dk:  #A32D2D;
+    --green:   #639922;
+    --green-lt:#EAF3DE;
+    --red-lt:  #FCEBEB;
+    --gold:    #BA7517;
+    --bg:      #0d0d0f;
+    --surface: #16161a;
+    --surface2:#1e1e24;
+    --border:  rgba(255,255,255,0.08);
+    --text:    #f0ede8;
+    --muted:   #888780;
+    --radius:  10px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ---- Nav ---- */
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .wordmark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.5rem;
+    text-decoration: none;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .wordmark span { color: var(--red); }
+
+  .nav-search {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .nav-search input {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    padding: 0.4rem 0.75rem;
+    width: 200px;
+    outline: none;
+  }
+
+  .nav-search input::placeholder { color: var(--muted); }
+  .nav-search input:focus { border-color: var(--red); }
+
+  .nav-search button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.875rem;
+    padding: 0.4rem 0.75rem;
+    transition: background 0.15s;
+  }
+
+  .nav-search button:hover { background: var(--surface2); }
+
+  /* ---- Layout ---- */
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ---- Loading / Error ---- */
+  .state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted);
+  }
+
+  .state .label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- Player hero ---- */
+  .player-hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--red);
+    flex-shrink: 0;
+  }
+
+  .player-meta { flex: 1; }
+
+  .player-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .player-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ---- Stat grid ---- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .stat-value.gold { color: var(--gold); }
+
+  /* ---- Section headers ---- */
+  .section-head {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ---- Vote section ---- */
+  .vote-section {
+    margin-bottom: 2rem;
+  }
+
+  .vote-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 520px) {
+    .vote-cols { grid-template-columns: 1fr; }
+  }
+
+  .vote-col-head {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .vote-col-head.pos { color: var(--green); }
+  .vote-col-head.neg { color: var(--red); }
+
+  .tag-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    padding: 0.55rem 0.85rem;
+    margin-bottom: 6px;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .tag-btn:hover { background: var(--surface2); border-color: rgba(255,255,255,0.15); }
+
+  .tag-btn.voted-pos {
+    border-color: var(--green);
+    background: rgba(99,153,34,0.1);
+    cursor: default;
+  }
+
+  .tag-btn.voted-neg {
+    border-color: var(--red);
+    background: rgba(226,75,74,0.1);
+    cursor: default;
+  }
+
+  .tag-count {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--muted);
+    min-width: 24px;
+    text-align: right;
+  }
+
+  .tag-count.pos { color: var(--green); }
+  .tag-count.neg { color: var(--red); }
+
+  .vote-note {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 0.75rem;
+  }
+
+  /* ---- Hero performance table ---- */
+  .hero-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .hero-table th {
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    padding: 0 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-table th:not(:first-child) { text-align: right; }
+
+  .hero-table td {
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .hero-table td:not(:first-child) { text-align: right; color: var(--muted); }
+
+  .hero-table tr:last-child td { border-bottom: none; }
+
+  .hero-name { font-weight: 500; }
+
+  .winrate { font-weight: 500; }
+  .winrate.good { color: var(--green); }
+  .winrate.ok   { color: var(--gold); }
+  .winrate.bad  { color: var(--red); }
+
+  .no-data {
+    color: var(--muted);
+    font-size: 0.875rem;
+    padding: 1rem 0;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="wordmark" href="/">RIVALS<span>REPORT</span></a>
+  <div class="nav-search">
+    <input type="text" id="nav-input" placeholder="Search player…" />
+    <button id="nav-go">Go</button>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="state" id="loading">
+    <p class="label">Loading player data…</p>
+  </div>
+
+  <div id="content" style="display:none">
+    <div class="player-hero">
+      <div class="avatar" id="avatar">?</div>
+      <div class="player-meta">
+        <div class="player-name" id="player-name">—</div>
+        <div class="player-sub" id="player-sub">Marvel Rivals</div>
+      </div>
+    </div>
+
+    <div class="stat-grid" id="stat-grid"></div>
+
+    <!-- Community votes -->
+    <div class="vote-section">
+      <p class="section-head">Community reputation</p>
+      <div class="vote-cols">
+        <div>
+          <p class="vote-col-head pos">+ Positive</p>
+          <div id="pos-tags"></div>
+        </div>
+        <div>
+          <p class="vote-col-head neg">− Negative</p>
+          <div id="neg-tags"></div>
+        </div>
+      </div>
+      <p class="vote-note" id="vote-note">Vote once per tag. Resets on page reload.</p>
+    </div>
+
+    <!-- Hero breakdown -->
+    <div id="hero-section" style="display:none">
+      <p class="section-head">Top heroes</p>
+      <table class="hero-table">
+        <thead>
+          <tr>
+            <th>Hero</th>
+            <th>Matches</th>
+            <th>Win rate</th>
+            <th>KDA</th>
+          </tr>
+        </thead>
+        <tbody id="hero-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="state" id="error-state" style="display:none">
+    <p class="label" id="error-msg">Player not found.</p>
+    <p style="margin-top:0.5rem;font-size:0.875rem;color:var(--muted)">Check the username and try again.</p>
+  </div>
+</div>
+
+<script>
+const username = decodeURIComponent(window.location.pathname.split('/player/')[1] || '');
+document.title = username ? `${username} — Rivals Report` : 'Rivals Report';
+
+// Nav search
+document.getElementById('nav-go').addEventListener('click', () => {
+  const v = document.getElementById('nav-input').value.trim();
+  if (v) window.location.href = '/player/' + encodeURIComponent(v);
+});
+document.getElementById('nav-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('nav-go').click();
+});
+
+// Save to recents
+const RECENT_KEY = 'rr_recent';
+function saveRecent(name) {
+  try {
+    let arr = JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+    arr = [name, ...arr.filter(n => n.toLowerCase() !== name.toLowerCase())].slice(0, 10);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(arr));
+  } catch {}
+}
+
+// Voted tags (session)
+const voted = new Set();
+
+function initials(name) {
+  return name.slice(0, 2).toUpperCase();
+}
+
+function statCard(label, value, cls = '') {
+  return `<div class="stat-card">
+    <div class="stat-label">${label}</div>
+    <div class="stat-value ${cls}">${value}</div>
+  </div>`;
+}
+
+function winrateClass(wr) {
+  if (wr >= 55) return 'good';
+  if (wr >= 45) return 'ok';
+  return 'bad';
+}
+
+function fmt(n) {
+  if (n === undefined || n === null) return '—';
+  return typeof n === 'number' ? (Number.isInteger(n) ? n : n.toFixed(2)) : n;
+}
+
+async function loadVotes() {
+  const res = await fetch(`/api/votes/${encodeURIComponent(username)}`);
+  return res.ok ? res.json() : {};
+}
+
+async function castVote(tag, isPos) {
+  if (voted.has(tag)) return;
+  voted.add(tag);
+
+  const btn = document.querySelector(`[data-tag="${tag}"]`);
+  if (btn) btn.classList.add(isPos ? 'voted-pos' : 'voted-neg');
+
+  const res = await fetch('/api/votes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ player_username: username, tag })
+  });
+
+  if (res.ok) {
+    const countEl = document.querySelector(`[data-tag="${tag}"] .tag-count`);
+    if (countEl) countEl.textContent = parseInt(countEl.textContent || '0') + 1;
+  }
+}
+
+function renderTags(tags, voteCounts, container, isPos) {
+  container.innerHTML = '';
+  const tagDefs = isPos
+    ? [
+        { tag: 'great_teammate', label: 'Great teammate' },
+        { tag: 'good_comms',     label: 'Good comms' },
+        { tag: 'carried',        label: 'Carried' },
+        { tag: 'flexible_picks', label: 'Flexible picks' },
+        { tag: 'good_sport',     label: 'Good sport' },
+      ]
+    : [
+        { tag: 'rage_quit',      label: 'Rage quit' },
+        { tag: 'uncooperative',  label: 'Uncooperative' },
+        { tag: 'threw_match',    label: 'Threw the match' },
+        { tag: 'one_trick',      label: 'One-trick' },
+        { tag: 'toxic',          label: 'Toxic' },
+      ];
+
+  tagDefs.forEach(({ tag, label }) => {
+    const count = voteCounts[tag] || 0;
+    const btn = document.createElement('button');
+    btn.className = 'tag-btn';
+    btn.dataset.tag = tag;
+    btn.innerHTML = `<span>${label}</span><span class="tag-count ${isPos ? 'pos' : 'neg'}">${count}</span>`;
+    btn.addEventListener('click', () => castVote(tag, isPos));
+    container.appendChild(btn);
+  });
+}
+
+async function init() {
+  if (!username) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error-state').style.display = '';
+    document.getElementById('error-msg').textContent = 'No player specified.';
+    return;
+  }
+
+  // Fetch player and votes in parallel
+  let playerData, voteData;
+  try {
+    [playerData, voteData] = await Promise.all([
+      fetch(`/api/player/${encodeURIComponent(username)}`).then(r => {
+        if (!r.ok) throw new Error('not found');
+        return r.json();
+      }),
+      loadVotes()
+    ]);
+  } catch {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error-state').style.display = '';
+    return;
+  }
+
+  saveRecent(username);
+
+  // --- Render header ---
+  document.getElementById('avatar').textContent = initials(username);
+  document.getElementById('player-name').textContent = playerData.name || username;
+
+  const rank = playerData.rank?.name || playerData.ranked?.name;
+  if (rank) document.getElementById('player-sub').textContent = rank;
+
+  // --- Stat cards ---
+  const grid = document.getElementById('stat-grid');
+  const totalMatches = playerData.total_matches ?? playerData.matches_played;
+  const winRate      = playerData.win_rate ?? playerData.winrate;
+  const kda          = playerData.kda;
+  const mvp          = playerData.mvp_count ?? playerData.mvps;
+
+  const cards = [
+    totalMatches != null && statCard('Matches', fmt(totalMatches)),
+    winRate      != null && statCard('Win rate', `${typeof winRate === 'number' ? winRate.toFixed(1) : winRate}%`),
+    kda          != null && statCard('KDA', fmt(kda), 'gold'),
+    mvp          != null && statCard('MVPs', fmt(mvp)),
+  ].filter(Boolean);
+
+  if (cards.length) {
+    grid.innerHTML = cards.join('');
+  } else {
+    grid.innerHTML = '<p class="no-data">No stat data available from the API for this player.</p>';
+  }
+
+  // --- Votes ---
+  renderTags([], voteData, document.getElementById('pos-tags'), true);
+  renderTags([], voteData, document.getElementById('neg-tags'), false);
+
+  // --- Hero table ---
+  const heroes = playerData.heroes || playerData.hero_stats;
+  if (heroes && heroes.length) {
+    document.getElementById('hero-section').style.display = '';
+    const tbody = document.getElementById('hero-tbody');
+    heroes.slice(0, 8).forEach(h => {
+      const wr  = h.win_rate ?? h.winrate ?? h.wins_percent;
+      const wrN = parseFloat(wr);
+      const tr  = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="hero-name">${h.name || h.hero_name || '—'}</td>
+        <td>${fmt(h.matches ?? h.games_played ?? h.total_matches)}</td>
+        <td class="winrate ${!isNaN(wrN) ? winrateClass(wrN) : ''}">${!isNaN(wrN) ? wrN.toFixed(1) + '%' : '—'}</td>
+        <td>${fmt(h.kda)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('content').style.display = '';
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rivals Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #E24B4A;
+    --red-dk: #A32D2D;
+    --gold:   #BA7517;
+    --bg:     #0d0d0f;
+    --surface:#16161a;
+    --border: rgba(255,255,255,0.08);
+    --text:   #f0ede8;
+    --muted:  #888780;
+    --radius: 10px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .wordmark {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 3.5rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .wordmark span { color: var(--red); }
+
+  .tagline {
+    font-size: 0.875rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .search-wrap {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .search-wrap input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    padding: 0.75rem 1rem;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-wrap input::placeholder { color: var(--muted); }
+  .search-wrap input:focus { border-color: var(--red); }
+
+  .search-wrap button {
+    background: var(--red);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0 1.25rem;
+    transition: background 0.15s;
+  }
+
+  .search-wrap button:hover { background: var(--red-dk); }
+
+  .error {
+    margin-top: 1rem;
+    color: var(--red);
+    font-size: 0.875rem;
+    min-height: 1.2em;
+  }
+
+  .recent {
+    margin-top: 3rem;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .recent-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .recent-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .recent-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.875rem;
+    padding: 4px 14px;
+    transition: border-color 0.15s, color 0.15s;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .recent-pill:hover {
+    border-color: var(--red);
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="wordmark">RIVALS<span>REPORT</span></div>
+<p class="tagline">Community player reputation tracker</p>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Enter player username" autocomplete="off" />
+  <button id="go">Look up</button>
+</div>
+<p class="error" id="err"></p>
+
+<div class="recent" id="recent-wrap" style="display:none">
+  <p class="recent-label">Recently viewed</p>
+  <div class="recent-list" id="recent-list"></div>
+</div>
+
+<script>
+  const input = document.getElementById('search');
+  const btn   = document.getElementById('go');
+  const err   = document.getElementById('err');
+
+  function go() {
+    const name = input.value.trim();
+    if (!name) { err.textContent = 'Enter a username first.'; return; }
+    err.textContent = '';
+    window.location.href = '/player/' + encodeURIComponent(name);
+  }
+
+  btn.addEventListener('click', go);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+
+  // Recent searches (localStorage)
+  const RECENT_KEY = 'rr_recent';
+  function getRecent() {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; }
+  }
+
+  const recent = getRecent();
+  if (recent.length) {
+    document.getElementById('recent-wrap').style.display = '';
+    const list = document.getElementById('recent-list');
+    recent.slice(0, 8).forEach(name => {
+      const a = document.createElement('a');
+      a.className = 'recent-pill';
+      a.textContent = name;
+      a.href = '/player/' + encodeURIComponent(name);
+      list.appendChild(a);
+    });
+  }
+</script>
+</body>
+</html>

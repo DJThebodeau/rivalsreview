@@ -1,0 +1,15 @@
+[Unit]
+Description=Rivals Report — Marvel Rivals player tracker
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USER
+WorkingDirectory=/home/YOUR_USER/marvelrivals-tracker
+EnvironmentFile=/home/YOUR_USER/marvelrivals-tracker/.env
+ExecStart=/home/YOUR_USER/.local/bin/uvicorn main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
