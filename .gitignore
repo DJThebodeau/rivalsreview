@@ -1,2 +1,5 @@
 .env
-
+.tracker
+__pycache__
+*.pyc
+rivals.db
